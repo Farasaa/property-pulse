@@ -3,6 +3,7 @@ import connectDB from "~/config/database"
 import Message from "~/models/Message"
 import "~/models/Property"
 import MessageCard from "~/components/MessageCard"
+import type { Message as MessageType } from "@/types/message"
 
 export default async function messages(){
 
@@ -25,7 +26,11 @@ export default async function messages(){
       .populate('property', 'name')
       .lean()
 
-      const messages = [...unreadMessages, ...readMessages]
+      // Match the serialization pattern used by the other pages before passing
+      // Mongoose values across the Server/Client Component boundary.
+      const messages: MessageType[] = JSON.parse(
+        JSON.stringify([...unreadMessages, ...readMessages])
+      )
       
 
     return <section className="bg-blue-50">
